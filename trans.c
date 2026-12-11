@@ -22,6 +22,18 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
+    int i, j, ii, jj, tmp, diag;
+    for (i = 0; i < N; i += 8)
+        for (j = 0; j < M; j += 8)
+            for (ii = i; ii < i + 8 && ii < N; ii++) {
+                diag = -1;
+                for (jj = j; jj < j + 8 && jj < M; jj++) {
+                    tmp = A[ii][jj];
+                    if (ii == jj) diag = tmp;
+                    else B[jj][ii] = tmp;
+                }
+                if (diag >= 0 && i == j) B[ii][ii] = diag;
+            }
 }
 
 /*
